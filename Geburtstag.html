@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deepwoken Birthday Quiz</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap");
+      body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+        color: #e0e0e0;
+        font-family: "Cinzel Decorative", serif;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .fade-in {
+        opacity: 0;
+        animation: fadein 1.5s forwards;
+      }
+      @keyframes fadein {
+        to {
+          opacity: 1;
+        }
+      }
+      h1 {
+        font-size: 2.8em;
+        text-align: center;
+        color: #c9b37d;
+        text-shadow: 0 0 15px #c9b37d55;
+        letter-spacing: 2px;
+      }
+      p {
+        width: 70%;
+        text-align: center;
+        font-size: 1.1em;
+        line-height: 1.8;
+        color: #d8d8d8;
+        text-shadow: 0 0 10px #000;
+      }
+      .glow {
+        animation: glow 3s ease-in-out infinite alternate;
+      }
+      @keyframes glow {
+        from {
+          text-shadow: 0 0 10px #c9b37d, 0 0 20px #c9b37d33;
+        }
+        to {
+          text-shadow: 0 0 20px #c9b37d, 0 0 40px #c9b37d66;
+        }
+      }
+      #continue {
+        margin-top: 30px;
+        padding: 12px 28px;
+        background: none;
+        border: 2px solid #c9b37d;
+        color: #c9b37d;
+        font-size: 1.1em;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      #continue:hover {
+        background: #c9b37d22;
+      }
+      #quiz-container {
+        display: none;
+        text-align: center;
+        width: 80%;
+        max-width: 600px;
+        background: #0a0a0a88;
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid #c9b37d33;
+        box-shadow: 0 0 20px #c9b37d22;
+      }
+      #question {
+        margin: 20px 0;
+        font-size: 1.4em;
+        color: #c9b37d;
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      .option-btn {
+        padding: 10px;
+        background: #0a0a0a;
+        border: 1px solid #c9b37d;
+        color: #c9b37d;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .option-btn:hover {
+        background: #c9b37d22;
+      }
+      .option-btn.selected {
+        background: #c9b37d44;
+      }
+      #next-btn {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: none;
+        border: 2px solid #c9b37d;
+        color: #c9b37d;
+        cursor: pointer;
+        font-size: 1em;
+        display: none;
+      }
+      #final-scene {
+        display: none;
+        text-align: center;
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, #030303 0%, #000 100%);
+        color: #c9b37d;
+        animation: fadein 2s forwards;
+        z-index: 10;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      #final-message {
+        font-size: 1.8em;
+        text-shadow: 0 0 15px #c9b37d88;
+        animation: glow 2s ease-in-out infinite alternate;
+        margin-bottom: 20px;
+      }
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: #c9b37d;
+        border-radius: 50%;
+        opacity: 0.8;
+        animation: float 10s linear infinite;
+      }
+      @keyframes float {
+        from {
+          transform: translateY(100vh) scale(0.5);
+          opacity: 0.2;
+        }
+        to {
+          transform: translateY(-10vh) scale(1);
+          opacity: 0.8;
+        }
+      }
+      #final-image {
+        margin-top: 20px;
+        max-width: 80%;
+        border-radius: 10px;
+        border: 2px solid #c9b37d;
+      }
+      #button-container {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      #try-again-btn,
+      #continue-journey-btn {
+        padding: 10px 20px;
+        background: none;
+        border: 2px solid #c9b37d;
+        color: #c9b37d;
+        cursor: pointer;
+        font-size: 1em;
+        transition: 0.3s;
+      }
+      #try-again-btn:hover,
+      #continue-journey-btn:hover {
+        background: #c9b37d22;
+      }
+      #maze-container {
+        display: none;
+        position: absolute;
+        inset: 0;
+        background: #000;
+        color: #c9b37d;
+        z-index: 20;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: "Cinzel Decorative", serif;
+      }
+      #maze,
+      #void-room,
+      #cutscene,
+      #castle {
+        display: grid;
+        gap: 0;
+        margin: 20px;
+      }
+      #maze {
+        grid-template-columns: repeat(15, 25px);
+        grid-template-rows: repeat(15, 25px);
+      }
+      #void-room,
+      #cutscene,
+      #castle {
+        grid-template-columns: repeat(25, 25px);
+        grid-template-rows: repeat(25, 25px);
+      }
+      .maze-cell,
+      .room-cell,
+      .cutscene-cell,
+      .castle-cell {
+        width: 25px;
+        height: 25px;
+        border: 1px solid #c9b37d33;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #0a0a0a;
+      }
+      .wall {
+        background: #333;
+      }
+      .player {
+        background: #c9b37d;
+        color: #000;
+        font-weight: bold;
+      }
+      .exit {
+        background: #ff6b6b;
+        color: #000;
+        font-weight: bold;
+      }
+      .lava {
+        background: #ff4500;
+        animation: lavaPulse 1.5s infinite alternate;
+      }
+      .box {
+        background: #daa520;
+      }
+      .voidwalker {
+        background: #ff0000;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        color: transparent;
+      }
+      .friend {
+        background: #4caf50;
+        color: #000;
+        font-weight: bold;
+      }
+      .sword {
+        background: #5dade2;
+        color: #000;
+        font-weight: bold;
+      }
+      .cliff {
+        background: #7f8c8d;
+      }
+      @keyframes lavaPulse {
+        from {
+          background: #ff4500;
+        }
+        to {
+          background: #ff8c00;
+        }
+      }
+      #maze-instructions,
+      #void-instructions,
+      #cutscene-instructions,
+      #castle-instructions {
+        margin: 20px;
+        text-align: center;
+        font-size: 1.2em;
+      }
+      #next-level-btn,
+      #back-to-quiz-btn,
+      #retry-void-btn {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: none;
+        border: 2px solid #c9b37d;
+        color: #c9b37d;
+        cursor: pointer;
+        font-size: 1em;
+        transition: 0.3s;
+      }
+      #next-level-btn:hover,
+      #back-to-quiz-btn:hover,
+      #retry-void-btn:hover {
+        background: #c9b37d22;
+      }
+      #level-message,
+      #void-message,
+      #cutscene-message,
+      #castle-message {
+        font-size: 1.5em;
+        margin: 20px;
+        text-align: center;
+      }
+      #void-room-container,
+      #story-container,
+      #cutscene-container,
+      #castle-container {
+        display: none;
+        position: absolute;
+        inset: 0;
+        background: #000;
+        color: #c9b37d;
+        z-index: 20;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: "Cinzel Decorative", serif;
+      }
+      #story-text {
+        font-size: 1.5em;
+        margin: 20px;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 2s;
+      }
+      #dialogue-box {
+        position: absolute;
+        bottom: 100px;
+        width: 80%;
+        max-width: 500px;
+        background: #0a0a0a;
+        border: 2px solid #c9b37d;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.2em;
+        color: #c9b37d;
+        display: none;
+      }
+      .smoke {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><filter id="turbulence" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="warp"/><feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="20" in="SourceGraphic" in2="warp"/></filter></defs><rect width="100%" height="100%" fill="%23555" opacity="0.7" filter="url(%23turbulence)"/><animate attributeName="baseFrequency" dur="5s" values="0.05;0.07;0.05" repeatCount="indefinite"/></svg>');
+        opacity: 0.7;
+        z-index: 10;
+        display: none;
+      }
+      .voidwalker-dialogue {
+        color: #ff0000;
+        font-weight: bold;
+        font-size: 1.3em;
+      }
+      .black-screen {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        z-index: 100;
+        display: none;
+      }
+      #ending-text {
+        position: absolute;
+        font-size: 2.5em;
+        color: #c9b37d;
+        text-shadow: 0 0 15px #c9b37d;
+        z-index: 101;
+        display: none;
+        text-align: center;
+        width: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="fade-in glow">A New Cycle Begins...</h1>
+    <p class="fade-in" style="animation-delay: 2s; animation-duration: 4s">
+      You have walked through the depths, faced countless trials, and yet… you
+      rise again.<br />
+      The echoes of the void whisper your name.<br /><br />
+      <b>Happy Birthday, Adventurer.</b><br />
+      May your next journey be filled with light, courage, and the warmth of
+      those who walk beside you.
+    </p>
+    <button id="continue" class="fade-in" style="animation-delay: 5s">
+      Begin the Trial
+    </button>
+
+    <div id="quiz-container">
+      <h2 class="glow">⚔️ Deepwoken Knowledge Trial ⚔️</h2>
+      <div id="question"></div>
+      <div class="options" id="options"></div>
+      <button id="next-btn">Next Question</button>
+    </div>
+
+    <div id="final-scene">
+      <div id="final-message"></div>
+      <img id="final-image" src="images/image.png" />
+      <div id="button-container">
+        <button id="try-again-btn">Try Again</button>
+        <button id="continue-journey-btn">Continue Journey</button>
+      </div>
+    </div>
+
+    <div id="maze-container">
+      <h2 class="glow" id="maze-title">🌌 The Maze of Echoes 🌌</h2>
+      <p id="maze-instructions">
+        Navigate through the maze to find the exit!<br />
+        Use <strong>WASD</strong> or <strong>arrow keys</strong> to move.
+      </p>
+      <p id="level-message"></p>
+      <div id="maze"></div>
+      <button id="next-level-btn" style="display: none">Next Level</button>
+      <button id="back-to-quiz-btn">Back to Quiz</button>
+    </div>
+
+    <div id="void-room-container">
+      <h2 class="glow">🕳️ The Voidwalker's Hunt 🕳️</h2>
+      <p id="void-instructions">
+        You are in the middle of an empty room.<br />
+        Use <strong>WASD</strong> or <strong>arrow keys</strong> to move.
+      </p>
+      <p id="void-message"></p>
+      <div id="void-room"></div>
+      <button id="back-to-quiz-btn">Back to Quiz</button>
+    </div>
+
+    <div id="story-container">
+      <div id="story-text"></div>
+    </div>
+
+    <div id="cutscene-container">
+      <h2 class="glow">🎭 The Encounter 🎭</h2>
+      <p id="cutscene-instructions">Watch the cutscene...</p>
+      <p id="cutscene-message"></p>
+      <div id="cutscene"></div>
+      <div id="dialogue-box"></div>
+      <div id="smoke" class="smoke"></div>
+      <div id="black-screen" class="black-screen"></div>
+      <button id="back-to-quiz-btn">Back to Quiz</button>
+    </div>
+
+    <div id="castle-container">
+      <h2 class="glow">🏰 The Castle 🏰</h2>
+      <p id="castle-instructions">Watch the scene...</p>
+      <p id="castle-message"></p>
+      <div id="castle"></div>
+      <div id="dialogue-box"></div>
+      <div id="black-screen" class="black-screen"></div>
+      <button id="back-to-quiz-btn">Back to Quiz</button>
+    </div>
+
+    <div id="ending-text">HAPPY BIRTHSDAY JOSH!!!!</div>
+
+    <audio id="bg-music" loop>
+      <source
+        src="https://cdn.pixabay.com/audio/2021/08/09/audio_4d8b7d0c5c.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+    <audio id="result-sound">
+      <source
+        src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+
+    <script>
+      // Quiz questions
+      const questions = [
+        {
+          question: "Which of these is NOT a playable race in Deepwoken?",
+          options: ["Adret", "Chax", "Khan", "Vesperian"],
+          answer: 1,
+        },
+        {
+          question: "What is the main currency in Deepwoken?",
+          options: ["Souls", "Echoes", "Notes", "Ether"],
+          answer: 2,
+        },
+        {
+          question: "What drops Gran Sudaruska?",
+          options: ["Second Layer", "Primadon", "Enforcer", "In Etrean chests"],
+          answer: 0,
+        },
+        {
+          question: "What is the maximum level in Deepwoken?",
+          options: ["60", "15", "No max level", "20"],
+          answer: 3,
+        },
+        {
+          question:
+            "What is the name of the mysterious entity that whispers to players?",
+          options: [
+            "Voices of The Depths",
+            "The Shallow Peaks",
+            "The Drowned God",
+            "The Forgotten King",
+          ],
+          answer: 0,
+        },
+        {
+          question: "Which of these is a legendary weapon in Deepwoken?",
+          options: [
+            "Soulwrought Dagger",
+            "Formless Shard",
+            "Whaling Knife",
+            "Central Dirk",
+          ],
+          answer: 0,
+        },
+        {
+          question:
+            "What does the book 'Stars Above, and the Blade Between' focus on?",
+          options: [
+            "This book focuses on the assassination of the King of Etrea and the subsequent rise of the Lord Regent, Zi'eer.",
+            "Provide players with shanties that can be played on their instruments.",
+            "Unlock songs that players can play on their instruments.",
+            "Can provide permanent knowledge boosts, and some are related to quests and attributes.",
+          ],
+          answer: 0,
+        },
+        {
+          question: "What is the name of the final boss in Deepwoken?",
+          options: [
+            "Heart of Enmity",
+            "The Leviathan",
+            "The Eternal Judge",
+            "The Veilwardens",
+          ],
+          answer: 0,
+        },
+      ];
+
+      // Result messages
+      const results = [
+        "You drowned before the first wave. Truly a surface-dweller.",
+        "You have potential… but the Depths still laugh at you.",
+        "You have conquered the waves. A true Deepwoken scholar.",
+      ];
+
+      // DOM elements
+      const btn = document.getElementById("continue");
+      const quizContainer = document.getElementById("quiz-container");
+      const questionDiv = document.getElementById("question");
+      const optionsDiv = document.getElementById("options");
+      const nextBtn = document.getElementById("next-btn");
+      const finalScene = document.getElementById("final-scene");
+      const finalMessage = document.getElementById("final-message");
+      const tryAgainBtn = document.getElementById("try-again-btn");
+      const continueJourneyBtn = document.getElementById(
+        "continue-journey-btn"
+      );
+      const mazeContainer = document.getElementById("maze-container");
+      const mazeTitle = document.getElementById("maze-title");
+      const mazeInstructions = document.getElementById("maze-instructions");
+      const levelMessage = document.getElementById("level-message");
+      const mazeElement = document.getElementById("maze");
+      const nextLevelBtn = document.getElementById("next-level-btn");
+      const backToQuizBtns = document.querySelectorAll("#back-to-quiz-btn");
+      const voidRoomContainer = document.getElementById("void-room-container");
+      const voidInstructions = document.getElementById("void-instructions");
+      const voidMessage = document.getElementById("void-message");
+      const voidRoomElement = document.getElementById("void-room");
+      const storyContainer = document.getElementById("story-container");
+      const storyText = document.getElementById("story-text");
+      const cutsceneContainer = document.getElementById("cutscene-container");
+      const cutsceneInstructions = document.getElementById(
+        "cutscene-instructions"
+      );
+      const cutsceneMessage = document.getElementById("cutscene-message");
+      const cutsceneElement = document.getElementById("cutscene");
+      const castleContainer = document.getElementById("castle-container");
+      const castleInstructions = document.getElementById("castle-instructions");
+      const castleMessage = document.getElementById("castle-message");
+      const castleElement = document.getElementById("castle");
+      const dialogueBox = document.getElementById("dialogue-box");
+      const smoke = document.getElementById("smoke");
+      const blackScreens = document.querySelectorAll(".black-screen");
+      const endingText = document.getElementById("ending-text");
+      const music = document.getElementById("bg-music");
+      const resultSound = document.getElementById("result-sound");
+
+      // Quiz state
+      let currentQuestion = 0;
+      let score = 0;
+      let selectedOptions = [];
+
+      // Maze state
+      let currentLevel = 1;
+      let playerPos = { x: 0, y: 0 };
+      let exitPos = { x: 0, y: 0 };
+      let lavaInterval;
+      let voidInterval;
+      let voidwalkerPos = { x: 0, y: 0 };
+      let boxPos = { x: 0, y: 0 };
+      let canMove = true;
+      let keyDownHandler;
+
+      // Create question
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        questionDiv.textContent = `${currentQuestion + 1}. ${q.question}`;
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const optBtn = document.createElement("button");
+          optBtn.className = "option-btn";
+          optBtn.textContent = opt;
+          optBtn.dataset.option = i;
+          optBtn.addEventListener("click", () => {
+            optionsDiv
+              .querySelectorAll(".option-btn")
+              .forEach((b) => b.classList.remove("selected"));
+            optBtn.classList.add("selected");
+            selectedOptions[currentQuestion] = i;
+          });
+          optionsDiv.appendChild(optBtn);
+        });
+        nextBtn.style.display = "block";
+      }
+
+      // Next question
+      nextBtn.addEventListener("click", () => {
+        if (selectedOptions[currentQuestion] === undefined) {
+          alert("Please select an answer!");
+          return;
+        }
+        if (
+          selectedOptions[currentQuestion] === questions[currentQuestion].answer
+        ) {
+          score++;
+        }
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      // Show result
+      function showResult() {
+        quizContainer.style.display = "none";
+        finalScene.style.display = "flex";
+        let resultIndex;
+        if (score <= 3) resultIndex = 0;
+        else if (score <= 6) resultIndex = 1;
+        else resultIndex = 2;
+        finalMessage.textContent = `✨ ${results[resultIndex]} ✨ (${score}/${questions.length})`;
+        createParticles();
+        music.volume = 0.3;
+        music.play();
+        resultSound.play();
+      }
+
+      // Create floating particles
+      function createParticles() {
+        for (let i = 0; i < 30; i++) {
+          const p = document.createElement("div");
+          p.classList.add("particle");
+          p.style.left = Math.random() * 100 + "vw";
+          p.style.animationDelay = Math.random() * 10 + "s";
+          p.style.animationDuration = 8 + Math.random() * 8 + "s";
+          finalScene.appendChild(p);
+        }
+      }
+
+      // Try Again Button
+      tryAgainBtn.addEventListener("click", () => {
+        location.reload();
+      });
+
+      // Continue Journey Button
+      continueJourneyBtn.addEventListener("click", () => {
+        finalScene.style.display = "none";
+        mazeContainer.style.display = "flex";
+        currentLevel = 1;
+        generateMaze(currentLevel);
+      });
+
+      // Back to Quiz Button
+      backToQuizBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mazeContainer.style.display = "none";
+          voidRoomContainer.style.display = "none";
+          storyContainer.style.display = "none";
+          cutsceneContainer.style.display = "none";
+          castleContainer.style.display = "none";
+          quizContainer.style.display = "block";
+          currentQuestion = 0;
+          score = 0;
+          selectedOptions = [];
+          showQuestion();
+          clearInterval(lavaInterval);
+          clearInterval(voidInterval);
+          if (keyDownHandler) {
+            document.removeEventListener("keydown", keyDownHandler);
+          }
+        });
+      });
+
+      // Next Level Button
+      nextLevelBtn.addEventListener("click", () => {
+        mazeContainer.style.display = "none";
+        startVoidRoom();
+      });
+
+      // Generate Maze using recursive backtracking
+      function generateMaze(level) {
+        clearInterval(lavaInterval);
+        const width = 15;
+        const height = 15;
+        const maze = Array(height)
+          .fill()
+          .map(() => Array(width).fill(1));
+        const start = { x: 1, y: 1 };
+        exitPos = { x: height - 3, y: width - 3 };
+
+        // Recursive backtracking algorithm
+        function carve(x, y) {
+          const directions = [
+            { dx: 0, dy: 1 },
+            { dx: 1, dy: 0 },
+            { dx: 0, dy: -1 },
+            { dx: -1, dy: 0 },
+          ].sort(() => Math.random() - 0.5);
+
+          maze[x][y] = 0;
+
+          for (const dir of directions) {
+            const nx = x + dir.dx * 2;
+            const ny = y + dir.dy * 2;
+
+            if (
+              nx > 0 &&
+              nx < height - 1 &&
+              ny > 0 &&
+              ny < width - 1 &&
+              maze[nx][ny] === 1
+            ) {
+              maze[x + dir.dx][y + dir.dy] = 0;
+              carve(nx, ny);
+            }
+          }
+        }
+
+        // Start carving
+        carve(start.x, start.y);
+
+        // Ensure exit is open
+        maze[exitPos.x][exitPos.y] = 2;
+
+        // Draw the maze
+        mazeElement.innerHTML = "";
+        for (let i = 0; i < height; i++) {
+          for (let j = 0; j < width; j++) {
+            const cell = document.createElement("div");
+            cell.className = "maze-cell";
+            if (maze[i][j] === 1) {
+              cell.className += " wall";
+            } else if (maze[i][j] === 2) {
+              cell.className += " exit";
+              cell.textContent = "🚪";
+            }
+            if (i === start.x && j === start.y) {
+              cell.className += " player";
+              cell.textContent = "👤";
+              playerPos = { x: i, y: j };
+            }
+            cell.dataset.x = i;
+            cell.dataset.y = j;
+            mazeElement.appendChild(cell);
+          }
+        }
+
+        // Update instructions
+        mazeTitle.textContent = "🌌 The Maze of Echoes 🌌";
+        levelMessage.textContent = "";
+        nextLevelBtn.style.display = "none";
+
+        // Movement logic
+        function handleKeyDown(e) {
+          if (!canMove) return;
+          canMove = false;
+          setTimeout(() => {
+            canMove = true;
+          }, 200);
+
+          const newPos = { ...playerPos };
+          switch (e.key) {
+            case "ArrowUp":
+            case "w":
+            case "W":
+              newPos.x--;
+              break;
+            case "ArrowDown":
+            case "s":
+            case "S":
+              newPos.x++;
+              break;
+            case "ArrowLeft":
+            case "a":
+            case "A":
+              newPos.y--;
+              break;
+            case "ArrowRight":
+            case "d":
+            case "D":
+              newPos.y++;
+              break;
+          }
+
+          if (
+            newPos.x >= 0 &&
+            newPos.x < height &&
+            newPos.y >= 0 &&
+            newPos.y < width &&
+            maze[newPos.x][newPos.y] !== 1
+          ) {
+            playerPos = newPos;
+            updateMaze();
+            if (maze[playerPos.x][playerPos.y] === 2) {
+              levelMessage.textContent =
+                "Good! Now try to escape the Voidwalker!";
+              nextLevelBtn.style.display = "block";
+            }
+          }
+        }
+
+        if (keyDownHandler) {
+          document.removeEventListener("keydown", keyDownHandler);
+        }
+        keyDownHandler = handleKeyDown;
+        document.addEventListener("keydown", keyDownHandler);
+
+        function updateMaze() {
+          const cells = mazeElement.querySelectorAll(".maze-cell");
+          cells.forEach((cell) => {
+            cell.classList.remove("player");
+            cell.textContent = "";
+            if (cell.dataset.x == exitPos.x && cell.dataset.y == exitPos.y) {
+              cell.classList.add("exit");
+              cell.textContent = "🚪";
+            }
+          });
+          const playerCell = document.querySelector(
+            `.maze-cell[data-x="${playerPos.x}"][data-y="${playerPos.y}"]`
+          );
+          playerCell.classList.add("player");
+          playerCell.textContent = "👤";
+        }
+      }
+
+      // Start Void Room
+      function startVoidRoom() {
+        voidRoomContainer.style.display = "flex";
+        const size = 25;
+        const room = Array(size)
+          .fill()
+          .map(() => Array(size).fill(0));
+        const center = Math.floor(size / 2);
+        playerPos = { x: center, y: center };
+        canMove = false;
+
+        // Place only one box at a random edge
+        const edges = [
+          { x: 0, y: Math.floor(Math.random() * size) },
+          { x: size - 1, y: Math.floor(Math.random() * size) },
+          { x: Math.floor(Math.random() * size), y: 0 },
+          { x: Math.floor(Math.random() * size), y: size - 1 },
+        ];
+        boxPos = edges[Math.floor(Math.random() * edges.length)];
+        room[boxPos.x][boxPos.y] = 2; // Box
+
+        // Draw the room
+        voidRoomElement.innerHTML = "";
+        for (let i = 0; i < size; i++) {
+          for (let j = 0; j < size; j++) {
+            const cell = document.createElement("div");
+            cell.className = "room-cell";
+            if (room[i][j] === 2) {
+              cell.className += " box";
+            }
+            if (i === playerPos.x && j === playerPos.y) {
+              cell.className += " player";
+              cell.textContent = "👤";
+            }
+            cell.dataset.x = i;
+            cell.dataset.y = j;
+            voidRoomElement.appendChild(cell);
+          }
+        }
+
+        voidMessage.textContent = "";
+        clearInterval(voidInterval);
+
+        // Movement logic
+        function handleKeyDown(e) {
+          if (!canMove) return;
+          canMove = false;
+          setTimeout(() => {
+            canMove = true;
+          }, 200);
+
+          const newPos = { ...playerPos };
+          switch (e.key) {
+            case "ArrowUp":
+            case "w":
+            case "W":
+              newPos.x--;
+              break;
+            case "ArrowDown":
+            case "s":
+            case "S":
+              newPos.x++;
+              break;
+            case "ArrowLeft":
+            case "a":
+            case "A":
+              newPos.y--;
+              break;
+            case "ArrowRight":
+            case "d":
+            case "D":
+              newPos.y++;
+              break;
+          }
+
+          if (
+            newPos.x >= 0 &&
+            newPos.x < size &&
+            newPos.y >= 0 &&
+            newPos.y < size
+          ) {
+            playerPos = newPos;
+            updateVoidRoom();
+
+            // Check if player reached the box
+            if (playerPos.x === boxPos.x && playerPos.y === boxPos.y) {
+              voidMessage.textContent =
+                "You hid in the box! The Voidwalker can't find you.";
+              startStorySequence();
+              clearInterval(voidInterval);
+            }
+          }
+        }
+
+        if (keyDownHandler) {
+          document.removeEventListener("keydown", keyDownHandler);
+        }
+        keyDownHandler = handleKeyDown;
+        document.addEventListener("keydown", keyDownHandler);
+
+        function updateVoidRoom() {
+          const cells = voidRoomElement.querySelectorAll(".room-cell");
+          cells.forEach((cell) => {
+            cell.classList.remove("player", "voidwalker");
+            cell.textContent = "";
+            if (cell.dataset.x == boxPos.x && cell.dataset.y == boxPos.y) {
+              cell.className += " box";
+            }
+          });
+          const playerCell = document.querySelector(
+            `.room-cell[data-x="${playerPos.x}"][data-y="${playerPos.y}"]`
+          );
+          playerCell.classList.add("player");
+          playerCell.textContent = "👤";
+
+          if (voidwalkerPos.x) {
+            const voidwalkerCell = document.querySelector(
+              `.room-cell[data-x="${voidwalkerPos.x}"][data-y="${voidwalkerPos.y}"]`
+            );
+            if (voidwalkerCell) {
+              voidwalkerCell.classList.add("voidwalker");
+              voidwalkerCell.textContent = "▲";
+            }
+          }
+        }
+
+        // Voidwalker appears after 4 seconds
+        setTimeout(() => {
+          voidMessage.textContent = "Oh no! A Voidwalker is coming after you!";
+        }, 4000);
+
+        // Allow movement and start Voidwalker after 5 seconds
+        setTimeout(() => {
+          canMove = true;
+          // Random starting position for Voidwalker
+          voidwalkerPos = {
+            x: playerPos.x > size / 2 ? 0 : size - 1,
+            y: playerPos.y > size / 2 ? 0 : size - 1,
+          };
+
+          voidInterval = setInterval(() => {
+            // Move Voidwalker towards player
+            const dx =
+              voidwalkerPos.x < playerPos.x
+                ? 1
+                : voidwalkerPos.x > playerPos.x
+                ? -1
+                : 0;
+            const dy =
+              voidwalkerPos.y < playerPos.y
+                ? 1
+                : voidwalkerPos.y > playerPos.y
+                ? -1
+                : 0;
+
+            // Move Voidwalker
+            if (Math.random() < 0.5) {
+              if (dx !== 0) voidwalkerPos.x += dx;
+              else voidwalkerPos.y += dy;
+            } else {
+              if (dy !== 0) voidwalkerPos.y += dy;
+              else voidwalkerPos.x += dx;
+            }
+
+            updateVoidRoom();
+
+            // Check if Voidwalker caught player
+            if (
+              voidwalkerPos.x === playerPos.x &&
+              voidwalkerPos.y === playerPos.y
+            ) {
+              voidMessage.textContent =
+                "The Voidwalker caught you! You have to start again.";
+              setTimeout(() => {
+                location.reload();
+              }, 2000);
+            }
+          }, 200); // Voidwalker moves faster (200ms)
+        }, 5000);
+      }
+
+      // Start Story Sequence
+      function startStorySequence() {
+        voidRoomContainer.style.display = "none";
+        storyContainer.style.display = "flex";
+        const messages = [
+          "Deepwoken is a stressful game...",
+          "Voidwalkers are everywhere but you are too weak...",
+          "You are only level 1, what can you even do?",
+          "I think I need to help you to power up...",
+        ];
+        let currentMessage = 0;
+
+        function showNextMessage() {
+          if (currentMessage < messages.length) {
+            storyText.textContent = messages[currentMessage];
+            storyText.style.opacity = 1;
+            currentMessage++;
+            if (currentMessage < messages.length) {
+              setTimeout(() => {
+                storyText.style.opacity = 0;
+                setTimeout(showNextMessage, 1000);
+              }, 3000);
+            } else {
+              setTimeout(() => {
+                startCutscene();
+              }, 1000);
+            }
+          }
+        }
+
+        showNextMessage();
+      }
+
+      // Start Cutscene
+      function startCutscene() {
+        storyContainer.style.display = "none";
+        cutsceneContainer.style.display = "flex";
+        const size = 25;
+        const cutscene = Array(size)
+          .fill()
+          .map(() => Array(size).fill(0));
+
+        // Initial positions (left side of the room)
+        let joshPos = { x: 12, y: 5 };
+        let miranPos = { x: 12, y: 7 };
+
+        // Draw the cutscene
+        function updateCutscene() {
+          cutsceneElement.innerHTML = "";
+          for (let i = 0; i < size; i++) {
+            for (let j = 0; j < size; j++) {
+              const cell = document.createElement("div");
+              cell.className = "cutscene-cell";
+              if (i === joshPos.x && j === joshPos.y) {
+                cell.className += " player";
+                cell.textContent = "👤";
+              } else if (i === miranPos.x && j === miranPos.y) {
+                cell.className += " friend";
+                cell.textContent = "👥";
+              }
+              cell.dataset.x = i;
+              cell.dataset.y = j;
+              cutsceneElement.appendChild(cell);
+            }
+          }
+        }
+
+        updateCutscene();
+
+        // Dialogue sequence
+        setTimeout(() => {
+          dialogueBox.style.display = "block";
+          dialogueBox.textContent =
+            "Josh: Where are we going? Who are you? Can I even trust you?";
+        }, 2000);
+
+        // Move characters to the middle
+        const moveInterval = setInterval(() => {
+          if (joshPos.y < 12) {
+            joshPos.y += 1;
+            miranPos.y += 1;
+            updateCutscene();
+          } else {
+            clearInterval(moveInterval);
+            setTimeout(() => {
+              dialogueBox.textContent =
+                "Miran: Too many questions. You have nothing to do anyway, you will die without me.";
+            }, 1000);
+
+            setTimeout(() => {
+              smoke.style.display = "block";
+            }, 3000);
+
+            setTimeout(() => {
+              smoke.style.display = "none";
+              // Voidwalker appears
+              const voidwalkerPos = { x: 12, y: 0 };
+              const voidwalkerCell = document.querySelector(
+                `.cutscene-cell[data-x="${voidwalkerPos.x}"][data-y="${voidwalkerPos.y}"]`
+              );
+              if (voidwalkerCell) {
+                voidwalkerCell.classList.add("voidwalker");
+                voidwalkerCell.textContent = "▲";
+              }
+              dialogueBox.innerHTML =
+                '<span class="voidwalker-dialogue">Voidwalker: Miran, you can\'t protect freshies forever.</span>';
+            }, 5000);
+
+            setTimeout(() => {
+              dialogueBox.textContent =
+                "Miran: Josh go, let's meet at the castle. I will distract him.";
+            }, 8000);
+
+            setTimeout(() => {
+              dialogueBox.textContent =
+                "Josh: What? No, how can I leave you here?";
+            }, 11000);
+
+            setTimeout(() => {
+              dialogueBox.textContent = "Miran: I said go!";
+            }, 14000);
+
+            setTimeout(() => {
+              // Josh runs away
+              const runInterval = setInterval(() => {
+                if (joshPos.y < 24) {
+                  joshPos.y += 1;
+                  updateCutscene();
+                } else {
+                  clearInterval(runInterval);
+                  blackScreens[0].style.display = "block";
+                  setTimeout(() => {
+                    blackScreens[0].style.display = "none";
+                    startCastleScene();
+                  }, 2000);
+                }
+              }, 100);
+            }, 16000);
+          }
+        }, 1000);
+      }
+
+      // Start Castle Scene
+      function startCastleScene() {
+        cutsceneContainer.style.display = "none";
+        castleContainer.style.display = "flex";
+        const size = 25;
+        const castle = Array(size)
+          .fill()
+          .map(() => Array(size).fill(0));
+
+        // Initial positions
+        let joshPos = { x: 12, y: 5 };
+        let swordPos = { x: 12, y: 10 };
+
+        // Draw the castle
+        function updateCastle() {
+          castleElement.innerHTML = "";
+          for (let i = 0; i < size; i++) {
+            for (let j = 0; j < size; j++) {
+              const cell = document.createElement("div");
+              cell.className = "castle-cell";
+              if (i === joshPos.x && j === joshPos.y) {
+                cell.className += " player";
+                cell.textContent = "👤";
+              } else if (i === swordPos.x && j === swordPos.y) {
+                cell.className += " sword";
+                cell.textContent = "⚔️";
+              }
+              cell.dataset.x = i;
+              cell.dataset.y = j;
+              castleElement.appendChild(cell);
+            }
+          }
+        }
+
+        updateCastle();
+
+        setTimeout(() => {
+          dialogueBox.style.display = "block";
+          dialogueBox.textContent = "Josh: Hold on Miran, I am coming!";
+        }, 2000);
+
+        setTimeout(() => {
+          // Josh picks up the sword
+          const pickSwordInterval = setInterval(() => {
+            if (joshPos.y < swordPos.y) {
+              joshPos.y += 1;
+              updateCastle();
+            } else {
+              clearInterval(pickSwordInterval);
+              setTimeout(() => {
+                dialogueBox.textContent =
+                  "Josh: I found a sword! Now I can help Miran!";
+              }, 1000);
+
+              setTimeout(() => {
+                // Josh returns to the cliff
+                const returnInterval = setInterval(() => {
+                  if (joshPos.y > 5) {
+                    joshPos.y -= 1;
+                    updateCastle();
+                  } else {
+                    clearInterval(returnInterval);
+                    setTimeout(() => {
+                      startCliffScene();
+                    }, 1000);
+                  }
+                }, 500);
+              }, 3000);
+            }
+          }, 500);
+        }, 4000);
+      }
+
+      // Start Cliff Scene
+      function startCliffScene() {
+        castleContainer.style.display = "none";
+        cutsceneContainer.style.display = "flex";
+        const size = 25;
+        const cutscene = Array(size)
+          .fill()
+          .map(() => Array(size).fill(0));
+
+        // Initial positions
+        let joshPos = { x: 12, y: 20 };
+        let miranPos = { x: 12, y: 15 };
+        let voidwalkerPos = { x: 12, y: 10 };
+
+        // Draw the cliff
+        function updateCliff() {
+          cutsceneElement.innerHTML = "";
+          for (let i = 0; i < size; i++) {
+            for (let j = 0; j < size; j++) {
+              const cell = document.createElement("div");
+              cell.className = "cutscene-cell";
+              if (i === joshPos.x && j === joshPos.y) {
+                cell.className += " player";
+                cell.textContent = "👤";
+              } else if (i === miranPos.x && j === miranPos.y) {
+                cell.className += " friend";
+                cell.textContent = "👥";
+              } else if (i === voidwalkerPos.x && j === voidwalkerPos.y) {
+                cell.className += " voidwalker";
+                cell.textContent = "▲";
+              } else if (j >= 18) {
+                cell.className += " cliff";
+              }
+              cell.dataset.x = i;
+              cell.dataset.y = j;
+              cutsceneElement.appendChild(cell);
+            }
+          }
+        }
+
+        updateCliff();
+
+        setTimeout(() => {
+          dialogueBox.style.display = "block";
+          dialogueBox.textContent = "Josh: Miran! I'm back!";
+        }, 2000);
+
+        setTimeout(() => {
+          // Voidwalker pushes Miran off the cliff
+          const pushInterval = setInterval(() => {
+            if (miranPos.y < 24) {
+              miranPos.y += 1;
+              updateCliff();
+            } else {
+              clearInterval(pushInterval);
+              setTimeout(() => {
+                dialogueBox.textContent = "Josh: NO!";
+              }, 1000);
+
+              setTimeout(() => {
+                // Josh jumps after Miran
+                const jumpInterval = setInterval(() => {
+                  if (joshPos.y < 24) {
+                    joshPos.y += 1;
+                    updateCliff();
+                  } else {
+                    clearInterval(jumpInterval);
+                    setTimeout(() => {
+                      blackScreens[0].style.display = "block";
+                      setTimeout(() => {
+                        endingText.style.display = "block";
+                      }, 2000);
+                    }, 1000);
+                  }
+                }, 200);
+              }, 2000);
+            }
+          }, 200);
+        }, 4000);
+      }
+
+      // Start quiz
+      btn.addEventListener("click", () => {
+        document.querySelector("h1").style.display = "none";
+        document.querySelector("p").style.display = "none";
+        btn.style.display = "none";
+        quizContainer.style.display = "block";
+        showQuestion();
+      });
+    </script>
+  </body>
+</html>
